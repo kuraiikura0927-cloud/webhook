@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Webhook Sender</title>
+<style>
+body { font-family: sans-serif; padding:20px; }
+input, textarea, button {
+  width:100%;
+  margin:10px 0;
+  padding:12px;
+  font-size:16px;
+}
+button { font-size:18px; }
+</style>
+</head>
+<body>
+
+<h2>Webhook送信ツール</h2>
+
+<input type="text" id="webhook" placeholder="Webhook URL">
+<input type="text" id="channelId" placeholder="チャンネルID（確認用）">
+<textarea id="message" placeholder="メッセージ（任意）"></textarea>
+<input type="text" id="imageUrl" placeholder="画像URL（任意）">
+
+<button onclick="send()">送信</button>
+
+<script>
+async function send() {
+    const webhook = document.getElementById("webhook").value.trim();
+    const channelId = document.getElementById("channelId").value.trim();
+    const message = document.getElementById("message").value.trim();
+    const imageUrl = document.getElementById("imageUrl").value.trim();
+
+    if (!webhook) {
+        alert("Webhook URLを入力してください");
+        return;
+    }
+
+    const payload = {
+        content: message || ""
+    };
+
+    if (imageUrl) {
+        payload.embeds = [{
+            image: { url: imageUrl }
+        }];
+    }
+
+    try {
+        const response = await fetch(webhook, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+            alert("送信成功（1回のみ）");
+        } else {
+            alert("送信エラー");
+        }
+    } catch (err) {
+        alert("エラー発生");
+    }
+}
+</script>
+
+</body>
+</html>
